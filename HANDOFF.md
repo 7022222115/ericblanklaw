@@ -2,6 +2,22 @@
 
 **Full runbook: project doc `claude/ES-SUBDOMAIN-RETIREMENT-plan-2026-10-27.md`.** Goal: 301 the old Spanish WordPress subdomain into the live /es/ pages — consolidates its rankings/backlinks, kills the duplicate-Spanish-content problem created the moment /es/ shipped, and unblocks the GreenGeeks decommission. Three phases: (1) archive the old site + inventory URLs + build the mapping table (no DNS risk, Claude can do solo; Screaming Frog is on H.K.'s PC; `src/data/i18n.ts` is the canonical /es/ slug list; **H.K. reviews the mapping before Cloudflare**); (2) Cloudflare flip — Bulk Redirect list + catch-all, then proxy the `es` record, H.K. driving the dashboard like the 09-27 cutover (**pre-flight the dormant Page Rules/Bulk Redirects FIRST — the cutover lesson**); (3) GSC watch → TXT cleanup → GreenGeeks decision (identify the `2026.` subdomain before cancelling anything). Rollback = flip `es` back to gray; zone snapshot in `claude/CUTOVER-rollback-DNS-2026-09-27.md`.
 
+# 🟢 SHIPPED — 2026-12-07 (session 14): 3 new KSNV-sourced blog posts added to the content collection
+
+**Three new markdown posts in `src/content/blog/`**, live at `/blog/<slug>` once this push deploys: `student-pedestrian-accidents-las-vegas` (pubDate 2026-11-15), `domestic-violence-protective-orders-nevada` and `nevada-child-marriage-minimum-age` (both 2026-11-23). They were authored as standalone HTML drafts (inline CSS + base64 headshots, ~87KB/~87KB/~540KB); converted to collection markdown so they render through `[...slug].astro` (site Header/Footer, BlogPosting + Breadcrumb JSON-LD), appear on the /blog index, and join the sitemap (123 → 126 URLs). Conversion drops: duplicated page chrome, sidebars (headshot/CTA/related lists), hotlinked news3lv images, base64 photos. Kept verbatim: all article copy, pull quotes, stats (as bold bullets), "As Seen On KSNV News 3" links, sources lists, DV-hotline resource block (800-799-SAFE). **Zero redirect changes — audit gate unaffected (still expect 349/349).** Cloud `npm run build` with these exact files: green, 130 pages, 0 errors; re-verified locally at commit time. Delivery gotchas this session are logged below.
+
+## ⚠ Loose end
+The HTML drafts' sidebars referenced a 4th post, `can-parents-be-held-liable-for-child-violence`, which exists nowhere in the repo and wasn't uploaded. Sidebars were dropped in conversion so nothing on the live site links to it — but if that draft exists, it's still unpublished. The original HTML drafts also carried breadcrumb categories (Domestic Violence / Nevada Law) — the blog has no category system; noted for v2.
+
+## Verify after push (~2 min for the Cloudflare deploy)
+1. `/blog` → the 3 new cards sort to the top (Nov 23, Nov 23, Nov 15).
+2. Each `/blog/<slug>` → 200, correct title/date, gold-bar pull quotes render.
+3. `/sitemap-0.xml` → 126 URLs.
+
+## Gotchas this session
+- The github MCP connector (api.githubcopilot.com) authenticates as 7022222115 but is READ-ONLY — GitHub 403s all write endpoints. To push from chat in future: github.com/settings/installations → grant the app read-write on ericblanklaw.
+- `claude` CLI is not on PATH — it lives at `C:\Users\H.K. Yoon\.local\bin\claude.exe` (dev PC has both `HK Yoon` and `H.K. Yoon` user folders; the July PATH fix targeted the other profile). Launch with: & "$env:USERPROFILE\.local\bin\claude.exe"
+
 # 🟢 READY TO PUSH — 2026-11-09 (session 13): /social-media-case-review/ intake LP built + wired
 
 **New standalone landing page `public/social-media-case-review/index.html`** → serves verbatim at `https://ericblanklaw.com/social-media-case-review/` (this URL is the newsletter's {{INTAKE_PAGE_URL}}). Social-media-harm case-review intake: ~25 fields, conditional sections (deceased / treatment / custody), client-side validation, 988 crisis note, ATTORNEY ADVERTISING footer. `noindex` meta; lives in `public/` so the sitemap is untouched; **zero redirect changes — audit gate unaffected (still expect 349/349).**
